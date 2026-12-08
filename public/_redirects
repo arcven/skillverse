@@ -1,0 +1,12 @@
+/dashboard /#/dashboard 302
+/worlds /#/worlds 302
+/missions /#/missions 302
+/missions/:world /#/missions/:world 302
+/mission/:id /#/mission/:id 302
+/desktop /#/desktop 302
+/skills /#/skills 302
+/achievements /#/achievements 302
+/careers /#/careers 302
+/careers/:id /#/careers/:id 302
+/settings /#/settings 302
+/guides /#/guides 302
