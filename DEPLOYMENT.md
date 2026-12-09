@@ -1,4 +1,12 @@
-# Deploy SkillVerse on Cloudflare Pages
+# Deploy SkillVerse
+
+## GitHub Pages
+
+The [public SkillVerse website](https://arcven.github.io/skillverse/) is published by the **Deploy SkillVerse to GitHub Pages** workflow. In **Settings → Pages**, set **Source** to **GitHub Actions**. Push a tested commit to `main` or select **Run workflow** under **Actions**. The workflow uses the configured Pages URL for the sitemap and canonical metadata.
+
+To roll back a faulty deployment, revert its commit on `main`. GitHub Pages uses the build’s HTML content security and referrer policies. Custom HTTP header rules in `public/_headers` apply on Cloudflare Pages.
+
+## Cloudflare Pages
 
 Use an authorized Cloudflare account. If the project creator is under 18, have a parent or guardian manage hosting. Cloudflare’s privacy policy says its services are intended for adults. [Cloudflare privacy policy](https://www.cloudflare.com/privacypolicy/)
 

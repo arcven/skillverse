@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { resolve, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
+import { careers, worlds } from "../src/content/catalog.js";
 import { guides } from "../src/content/guides.js";
 import { missionById, missions } from "../src/content/missions.js";
 import { escape, icon } from "../src/ui/components.js";
@@ -15,6 +16,14 @@ const base = new URL(process.env.SKILLVERSE_URL ?? (pagesHost ? "https://" + pag
 if (!["https:", "http:"].includes(base.protocol)) throw new Error("SKILLVERSE_URL must be an HTTP or HTTPS URL.");
 if (base.search || base.hash || base.username || base.password) throw new Error("SKILLVERSE_URL must be a clean base URL.");
 if (!base.pathname.endsWith("/")) base.pathname += "/";
+const [responseHeaders, redirects] = await Promise.all([
+  readFile(resolve(project, "public/_headers"), "utf8"),
+  readFile(resolve(project, "public/_redirects"), "utf8")
+]);
+const browserPolicy = responseHeaders.match(/^\s*Content-Security-Policy: ([^\r\n]+)$/m)?.[1]
+  ?.split(";").map(directive => directive.trim()).filter(directive => !directive.startsWith("frame-ancestors ")).join("; ");
+const privacy = '<meta name="referrer" content="no-referrer">' +
+  (browserPolicy ? '<meta http-equiv="Content-Security-Policy" content="' + escape(browserPolicy) + '">' : "");
 const files = [];
 const pathFormat = filename => filename.replaceAll("\\", "/");
 const social = '<meta property="og:image" content="' + escape(new URL("assets/icon-512.png", base)) + '">' +
@@ -43,7 +52,7 @@ async function copySource(directory) {
 function documentPage({ title, description, target, body, path }) {
   const canonical = new URL(path, base);
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-    '<title>' + escape(title) + ' | SkillVerse</title><meta name="description" content="' + escape(description) + '">' +
+    privacy + '<title>' + escape(title) + ' | SkillVerse</title><meta name="description" content="' + escape(description) + '">' +
     '<link rel="canonical" href="' + escape(canonical) + '"><meta property="og:type" content="article"><meta property="og:title" content="' + escape(title) + '">' +
     '<meta property="og:description" content="' + escape(description) + '"><meta property="og:url" content="' + escape(canonical) + '">' +
     social +
@@ -62,9 +71,10 @@ for (const dir of ["assets", "src"]) {
 }
 for (const size of [192, 512]) await emit("assets/icon-" + size + ".png", pwaIcon(size));
 for (const file of ["styles.css", "manifest.webmanifest"]) await emit(file, await readFile(resolve(project, file)));
-for (const file of ["_headers", "_redirects"]) await emit(file, await readFile(resolve(project, "public", file)));
+await emit("_headers", responseHeaders);
+await emit("_redirects", redirects);
 await emit("404.html", '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-  '<title>Page unavailable | SkillVerse</title><meta name="robots" content="noindex"><link rel="stylesheet" href="' +
+  privacy + '<title>Page unavailable | SkillVerse</title><meta name="robots" content="noindex"><link rel="stylesheet" href="' +
   escape(base.pathname) + 'styles.css"></head><body><main class="guide-page frame"><div class="page-intro"><h1>Page unavailable</h1>' +
   '<p>Explore a new world or return to your mission dashboard.</p></div><a class="button primary" href="' +
   escape(base.pathname) + '">Return to SkillVerse</a></main></body></html>\n');
@@ -78,7 +88,8 @@ const metadata = '<link rel="canonical" href="' + escape(base.href) + '"><meta p
 const publicIndex = '<noscript><nav aria-label="Practice guides"><h2>Practice guides</h2><ul>' + guides.map(guide =>
   '<li><a href="./learn/' + guide.slug + '/">' + escape(guide.title) + '</a></li>').join("") + '</ul></nav></noscript>';
 const renderedHome = home.replace(/<div id="app">.*?<\/div>/s, () => '<div id="app">' + landing() + '</div>');
-await emit("index.html", renderedHome.replace("</head>", metadata + "</head>").replace("</body>", publicIndex + "</body>"));
+await emit("index.html", renderedHome.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + privacy)
+  .replace("</head>", metadata + "</head>").replace("</body>", publicIndex + "</body>"));
 const urls = [base.href];
 for (const guide of guides) {
   const path = "learn/" + guide.slug + "/";
@@ -101,6 +112,24 @@ for (const mission of missions) {
 await emit("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
   urls.map(url => "<url><loc>" + escape(url) + "</loc></url>").join("\n") + "</urlset>\n");
 await emit("robots.txt", "User-agent: *\nAllow: /\nSitemap: " + new URL("sitemap.xml", base).href + "\n");
+
+// Static hosts such as GitHub Pages do not interpret the Cloudflare redirects file.
+const routeIds = {
+  "/missions/:world": worlds.map(world => world.id),
+  "/mission/:id": missions.map(mission => mission.id),
+  "/careers/:id": careers.map(career => career.id)
+};
+for (const rule of redirects.trim().split(/\r?\n/)) {
+  const [source, target] = rule.split(/\s+/);
+  for (const id of routeIds[source] ?? [""]) {
+    const route = source.slice(1).replace(/:[a-z]+/, id);
+    const destination = escape(base.pathname + target.slice(1).replace(/:[a-z]+/, id));
+    await mkdir(resolve(output, route), { recursive: true });
+    await writeFile(resolve(output, route, "index.html"), '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+      '<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=' + destination +
+      '"><title>Open SkillVerse</title></head><body><a href="' + destination + '">Open SkillVerse</a></body></html>\n');
+  }
+}
 
 const hash = createHash("sha256");
 for (const file of [...files].sort()) {

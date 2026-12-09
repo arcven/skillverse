@@ -4,6 +4,8 @@
 
 SkillVerse is a static learning game with 15 workplace missions in the Entrepreneur and Technology districts. It includes a simulated desktop, ten virtual applications, career profiles and a local progression system.
 
+[Play SkillVerse](https://arcven.github.io/skillverse/)
+
 ## Run locally
 
 1. Clone the public repository or extract the source archive to a writable folder. Install Node.js 22 or later.
@@ -15,7 +17,7 @@ SkillVerse is a static learning game with 15 workplace missions in the Entrepren
 
 ## Build and deploy
 
-See [Cloudflare Pages setup, rollback and backup](DEPLOYMENT.md) for the free hosting workflow.
+The public site builds and deploys from `main` through GitHub Actions. See [hosting, rollback and backup](DEPLOYMENT.md) for GitHub Pages and Cloudflare Pages instructions.
 
 1. Set `SKILLVERSE_URL` to the HTTPS base URL where you intend to host the site. Include the base directory if serving under a subpath. The PowerShell form is `$env:SKILLVERSE_URL = 'https://your-domain.example/'`.
 2. Run `npm run build`. Upload the **contents** of `dist/` to that host.
