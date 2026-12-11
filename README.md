@@ -1,10 +1,12 @@
 # SkillVerse
 
-**Real Skills. Virtual Worlds.**
+SkillVerse is a free browser game for practicing workplace skills. Work through 15 interactive missions across the Entrepreneur and Technology districts using a simulated desktop and ten virtual apps.
 
-SkillVerse is a static learning game with 15 workplace missions in the Entrepreneur and Technology districts. It includes a simulated desktop, ten virtual applications, career profiles and a local progression system.
+**[Play SkillVerse](https://arcven.github.io/skillverse/)**
 
-[Play SkillVerse](https://arcven.github.io/skillverse/)
+- Start with **Your First Startup** from the homepage, or enter the world to explore the districts and career profiles.
+- Use virtual tools to work through mission objectives and track your progress. Saves stay in your browser.
+- Keep playing offline after the site caches the app.
 
 ## Run locally
 
@@ -49,6 +51,8 @@ The build generates a sitemap, robots file, canonical URLs, Open Graph metadata,
 ## Contribute
 
 Fork the project to experiment. For a pull request, describe the player-facing change, include steps to reproduce any bug, and report which checks passed. Use fictional data in examples and issue reports.
+
+If you enjoy a mission, star the repository to find SkillVerse again and follow its development.
 
 ## License
 
